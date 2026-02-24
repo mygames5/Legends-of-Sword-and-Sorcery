@@ -1,0 +1,268 @@
+@import url(https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap);
+/* мой личный цсс для проекта, шрифт нашёл на google fonts, выглядит как надо */
+
+/* переменные вынес сюда чтобы не менять размер клетки в ста местах сразу */
+:root {
+  --cell-size: 64px;
+  --bg-color: #1a1a2e;
+  --board-border: #4a4e69;
+  --highlight-gold: #ffd700;
+  --text-color: #f0e6d2;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* без этого при наведении на край появлялся скролл, выглядело ужасно */
+}
+
+body {
+  /* radial-gradient даёт ощущение что свет идёт из центра, смотрится атмосферно */
+  background: radial-gradient(circle, #2b2b40 0%, #000000 100%);
+  font-family: 'MedievalSharp', cursive;
+  font-size: 18px;
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* центрируем всё по вертикали и горизонтали */
+  user-select: none; /* чтобы при кликах текст не выделялся */
+}
+
+/* кнопки сверху — новая игра, сохранить, загрузить */
+.controls {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 15px;
+}
+
+.btn {
+  /* градиент имитирует дерево или кожу, в общем что-то средневековое */
+  background: linear-gradient(145deg, #4a3b32, #2e241e);
+  color: var(--highlight-gold);
+  border: 2px solid #8b7355;
+  padding: 10px 20px;
+  font-family: inherit; /* без этого браузер ставит свой шрифт на кнопки, не ок */
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover {
+  transform: translateY(-2px); /* кнопка как будто приподнимается при наведении */
+  box-shadow: 0 6px 12px rgba(255, 215, 0, 0.2);
+  border-color: var(--highlight-gold);
+}
+
+.btn:active {
+  transform: translateY(1px); /* и обратно нажимается при клике */
+}
+
+/* обёртка вокруг доски даёт рамку и тень */
+.board-container {
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 12px;
+  border: 4px solid #5c5c5c;
+  box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+/* само игровое поле сетка 8 на 8 */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: calc(var(--cell-size) * 8);
+  height: calc(var(--cell-size) * 8);
+}
+
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  position: relative; /* нужно чтобы дочерние элементы позиционировались внутри клетки */
+  box-sizing: border-box;
+}
+
+/* подсветка клеток через ::before чтобы не плодить лишние дивы в js */
+.cell.selected::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 3px solid;
+  border-radius: 8px;
+  z-index: 100; /* должен быть выше персонажей */
+  animation: pulse 1.5s infinite;
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+}
+
+/* выбранный персонаж жёлтый */
+.cell.selected-yellow::before {
+  border-color: #ffd700;
+  box-shadow: 0 0 10px #ffd700;
+}
+
+/* доступная клетка для хода зелёный */
+.cell.selected-green::before {
+  border-color: #00ff00;
+  box-shadow: 0 0 10px #00ff00;
+  background: rgba(0, 255, 0, 0.1);
+  cursor: pointer;
+}
+
+/* враг в радиусе атаки красный */
+.cell.selected-red::before {
+  border-color: #ff3333;
+  box-shadow: 0 0 10px #ff3333;
+  background: rgba(255, 0, 0, 0.1);
+  cursor: crosshair;
+}
+
+/* пульсация делает подсветку живой, без неё выглядело статично и скучно */
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* темы каждая задаёт свои переменные с путями к тайлам,
+   классы вешаются на .board через js, остальное подхватывается само */
+.board.prairie {
+  --map-tile-top-left-url: url(46d63299c3420c030b4e.png);
+  --map-tile-top-url: url(946aeb948db6313f1d85.png);
+  --map-tile-top-right-url: url(0ac7f8258ec7166dc957.png);
+  --map-tile-bottom-left-url: url(26b5f224d8750119922d.png);
+  --map-tile-bottom-url: url(07d5e8127645225478b6.png);
+  --map-tile-bottom-right-url: url(2429af6d3a5796e3c34b.png);
+  --map-tile-left-url: url(546abb060a0837550fd1.png);
+  --map-tile-right-url: url(6a84ae91f5d985ddc9ee.png);
+  --map-tile-center-url: url(0089a610e6611f679b50.png);
+}
+
+.board.desert {
+  --map-tile-top-left-url: url(258d884122fabfc2f312.png);
+  --map-tile-top-url: url(dc3f97e7bbcd5ea1ded9.png);
+  --map-tile-top-right-url: url(2f1e1970c2c20cf3a8d5.png);
+  --map-tile-bottom-left-url: url(13edb269e39172ddd74f.png);
+  --map-tile-bottom-url: url(f1703771380a9959d979.png);
+  --map-tile-bottom-right-url: url(5cf9c17d6a1ea7106a6c.png);
+  --map-tile-left-url: url(eb1f6e4f87b977012684.png);
+  --map-tile-right-url: url(2c19971f327b288278bb.png);
+  --map-tile-center-url: url(51e2a5de56bd631452fe.png);
+}
+
+.board.arctic {
+  --map-tile-top-left-url: url(eab6a2cc5e89a4dd8e3f.png);
+  --map-tile-top-url: url(e0aa3daf6d08c62c96d9.png);
+  --map-tile-top-right-url: url(d31d84c693f649766aee.png);
+  --map-tile-bottom-left-url: url(b27323cf850ed820855c.png);
+  --map-tile-bottom-url: url(63aae58e4690953a3857.png);
+  --map-tile-bottom-right-url: url(ac9d74f57639792774bc.png);
+  --map-tile-left-url: url(3d9503e0a850fda86f82.png);
+  --map-tile-right-url: url(22e7c5ede3f747cbe27a.png);
+  --map-tile-center-url: url(246277b8ca590816b3e8.png);
+}
+
+.board.mountain {
+  --map-tile-top-left-url: url(ef1b0ea8c4e545d9aadc.png);
+  --map-tile-top-url: url(8b928c3eb136543e573a.png);
+  --map-tile-top-right-url: url(a1d2321024649b9d8f5f.png);
+  --map-tile-bottom-left-url: url(1d70f1dab2dd418c3612.png);
+  --map-tile-bottom-url: url(f462d2ed6eedca1e4fd9.png);
+  --map-tile-bottom-right-url: url(6bacb8e25ed9ecf726bf.png);
+  --map-tile-left-url: url(c75f062dddba6e98fdc6.png);
+  --map-tile-right-url: url(26fdc25019c24e87f11a.png);
+  --map-tile-center-url: url(6f6f7c09bde970b2e41b.png);
+}
+
+/* эти классы просто берут переменную из темы выше добавил тему на .board и всё заработало */
+.map-tile-top-left { background: var(--map-tile-top-left-url); }
+.map-tile-top { background: var(--map-tile-top-url); }
+.map-tile-top-right { background: var(--map-tile-top-right-url); }
+.map-tile-bottom-left { background: var(--map-tile-bottom-left-url); }
+.map-tile-bottom { background: var(--map-tile-bottom-url); }
+.map-tile-bottom-right { background: var(--map-tile-bottom-right-url); }
+.map-tile-left { background: var(--map-tile-left-url); }
+.map-tile-right { background: var(--map-tile-right-url); }
+.map-tile-center { background: var(--map-tile-center-url); }
+.map-tile { background-size: cover; }
+
+/* сам персонаж картинка внутри клетки, немного меньше чтобы были видны границы */
+.character {
+  width: 90%;
+  height: 90%;
+  top: 5%;
+  left: 5%;
+  position: absolute;
+  z-index: 10;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: all 0.2s;
+}
+
+/* небольшое увеличение при наведении приятная мелочь */
+.character:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 5px white); /* drop-shadow работает лучше box-shadow для png с прозрачностью */
+  z-index: 20;
+}
+
+/* каждый тип персонажа — своя картинка, класс вешается из js по .type */
+.character.bowman    { background-image: url(cec542854b228e61547a.png); }
+.character.daemon    { background-image: url(cf170a9fea1051b7424a.png); }
+.character.magician  { background-image: url(c0fa2b75539f94144dc4.png); }
+.character.swordsman { background-image: url(2007ec00c1d9f997e704.png); }
+.character.undead    { background-image: url(f5c75398bcb5931f9f3c.png); }
+.character.vampire   { background-image: url(bf0ed0dca1d1e6091d42.png); }
+
+/* полоска хп над персонажем, позиционируется чуть выше верхней границы спрайта */
+.health-level {
+  top: -5px;
+  left: 5px;
+  width: calc(100% - 10px);
+  height: 6px;
+  background: #222; /* тёмный фон показывает сколько хп уже потрачено */
+  border: 1px solid #000;
+  border-radius: 3px;
+  position: absolute;
+  z-index: 15;
+  overflow: hidden; /* чтобы индикатор не вылезал за края при анимации */
+}
+
+.health-level-indicator {
+  height: 100%;
+  transition: width 0.3s ease-out; /* плавно уменьшается после получения урона */
+}
+
+/* три состояния — зелёный, жёлтый, красный. классы меняются из js */
+.health-level-indicator-high     { background: #4cd137; }
+.health-level-indicator-normal   { background: #fbc531; }
+.health-level-indicator-critical { background: #e84118; }
+
+/* цифра урона которая всплывает над персонажем и исчезает */
+.damage {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  z-index: 100;
+  color: #ff3333;
+  font-weight: bold;
+  font-size: 1.5rem;
+  /* двойная тень чтобы текст читался на любом фоне */
+  text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+  pointer-events: none; /* чтобы не перехватывала клики пока летит */
+  animation: float-up 0.8s ease-out forwards;
+}
+
+/* улетает вверх и растворяется forwards чтобы не мигало в конце */
+@keyframes float-up {
+  0%   { transform: translateY(0) scale(1);   opacity: 1; }
+  100% { transform: translateY(-30px) scale(1.5); opacity: 0; }
+}
+
